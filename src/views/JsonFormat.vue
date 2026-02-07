@@ -581,6 +581,7 @@ const handleCopy = async () => {
   flex-direction: column;
   height: 100%;
   background-color: #f8f9fa;
+  overflow: hidden;
 }
 
 /* Editor Container */
@@ -589,6 +590,9 @@ const handleCopy = async () => {
   overflow: auto;
   padding: 16px;
   background-color: #ffffff;
+  border-radius: 4px;
+  margin: 16px;
+  margin-bottom: 0;
 }
 
 /* Editor Wrapper - positions textarea and highlighted div */
@@ -667,10 +671,12 @@ const handleCopy = async () => {
 .status-bar {
   display: flex;
   align-items: center;
-  padding: 8px 16px;
+  justify-content: space-between;
+  padding: 10px 16px;
   background-color: #f8f9fa;
   border-top: 1px solid #dee2e6;
-  min-height: 36px;
+  min-height: 40px;
+  flex-shrink: 0;
 }
 
 .status-text {
