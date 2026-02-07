@@ -191,3 +191,28 @@ Expected Outcome:
 Next Subtask: subtask-2-1 - Create icon component map in Home.vue (Implementation Phase)
 
 === END SUBTASK 1-3 ===
+
+=== SUBTASK 2-1 COMPLETION ===
+
+Subtask: Create icon component map in Home.vue
+Status: ✅ COMPLETED
+Date: 2026-02-08
+Commit: 0af85d9
+
+Implementation Summary:
+- Added iconMap object after icon imports in Home.vue (line 19-30)
+- iconMap contains all 12 icon component references: Document, Tickets, Cookie, Notebook, MagicStick, Monitor, DocumentCopy, Clock, Lock, Link, ArrowRight, Promotion
+- This creates component object references for the string names in tools array
+
+Changes Made:
+- src/views/Home.vue: Added const iconMap = { Document, Tickets, Cookie, Notebook, MagicStick, Monitor, DocumentCopy, Clock, Lock, Link, ArrowRight, Promotion } after line 17
+- Updated .auto-claude/specs/002-/implementation_plan.json (marked subtask-2-1 as completed)
+
+Verification:
+✅ grep -A 15 "const iconMap" src/views/Home.vue shows all 12 icons in iconMap
+✅ iconMap is correctly placed after icon imports
+✅ All icon component references are properly defined
+
+Next Subtask: subtask-2-2 - Update tools array to use component references
+
+=== END SUBTASK 2-1 ===
