@@ -220,8 +220,20 @@ const handleSort = () => {
 }
 
 const handleCompress = () => {
-  // TODO: Implement compress functionality in subtask-4-4
-  ElMessage.info('压缩功能即将推出')
+  try {
+    if (!parsedJson.value) {
+      ElMessage.warning('请先输入有效的JSON数据')
+      return
+    }
+
+    // Compress JSON - remove all whitespace
+    const minified = JSON.stringify(parsedJson.value, null, 0)
+    jsonContent.value = minified
+
+    ElMessage.success('已压缩')
+  } catch (error) {
+    ElMessage.error('压缩失败: ' + error.message)
+  }
 }
 
 const handleCopy = async () => {
