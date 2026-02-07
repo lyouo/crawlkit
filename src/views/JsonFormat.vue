@@ -58,6 +58,24 @@ const formatJson = async () => {
   }
 }
 
+// Helper function to recursively sort object keys
+const sortObjectKeys = (obj) => {
+  if (obj === null || typeof obj !== 'object') {
+    return obj
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map(sortObjectKeys)
+  }
+
+  const sortedObj = {}
+  const sortedKeys = Object.keys(obj).sort()
+  for (const key of sortedKeys) {
+    sortedObj[key] = sortObjectKeys(obj[key])
+  }
+  return sortedObj
+}
+
 // Highlight JSON syntax
 const highlightedJson = computed(() => {
   if (!jsonContent.value) return ''
@@ -181,8 +199,24 @@ const handleRemoveEscape = (isRemoved) => {
 }
 
 const handleSort = () => {
-  // TODO: Implement sort functionality in subtask-4-3
-  ElMessage.info('排序功能即将推出')
+  try {
+    if (!parsedJson.value) {
+      ElMessage.warning('请先输入有效的JSON数据')
+      return
+    }
+
+    // Sort object keys recursively
+    const sorted = sortObjectKeys(parsedJson.value)
+    parsedJson.value = sorted
+
+    // Update editor content with sorted JSON
+    const formatted = JSON.stringify(sorted, null, 2)
+    jsonContent.value = formatted
+
+    ElMessage.success('已排序')
+  } catch (error) {
+    ElMessage.error('排序失败: ' + error.message)
+  }
 }
 
 const handleCompress = () => {
