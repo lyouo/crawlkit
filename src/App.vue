@@ -24,15 +24,20 @@ import Sidebar from './components/Sidebar.vue'
   -moz-osx-font-smoothing: grayscale;
 }
 
-html, body {
+html {
   height: 100%;
   overflow: hidden;
 }
 
 body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
   font-family: 'Source Sans Pro', 'Helvetica Neue', Arial, sans-serif;
   font-size: 15px;
   color: #34495e;
+  background-color: #f8f9fa;
   letter-spacing: 0;
   line-height: 1.6rem;
 }
@@ -40,6 +45,19 @@ body {
 #app {
   height: 100vh;
   width: 100vw;
+  margin: 0;
+  padding: 0;
+}
+
+/* Ensure no scrollbar on body */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+html {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 </style>
 
