@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import hljs from 'highlight.js'
 import json from 'highlight.js/lib/languages/json'
@@ -16,6 +16,7 @@ const isProcessing = ref(false)
 // Editor refs
 const editorTextarea = ref(null)
 const highlightedDiv = ref(null)
+const editorContainer = ref(null)
 
 // Toolbar state
 const maxLevel = ref(5)
@@ -283,9 +284,44 @@ const handleSearch = () => {
 }
 
 const handleFullscreen = () => {
-  // TODO: Implement fullscreen functionality in subtask-4-8
-  ElMessage.info('全屏功能即将推出')
+  isFullscreen.value = !isFullscreen.value
+
+  // Apply fullscreen styles
+  if (isFullscreen.value && editorContainer.value) {
+    // Enter fullscreen
+    editorContainer.value.classList.add('fullscreen-mode')
+    document.body.style.overflow = 'hidden'
+    ElMessage.success('已进入全屏模式，按 ESC 退出')
+  } else {
+    // Exit fullscreen
+    if (editorContainer.value) {
+      editorContainer.value.classList.remove('fullscreen-mode')
+    }
+    document.body.style.overflow = ''
+  }
 }
+
+// Handle ESC key to exit fullscreen
+const handleKeydown = (event) => {
+  if (event.key === 'Escape' && isFullscreen.value) {
+    isFullscreen.value = false
+    if (editorContainer.value) {
+      editorContainer.value.classList.remove('fullscreen-mode')
+    }
+    document.body.style.overflow = ''
+  }
+}
+
+// Add event listener for ESC key on mount
+import { onMounted, onUnmounted } from 'vue'
+
+onMounted(() => {
+  document.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeydown)
+})
 
 const handleCollapse = (isCollapsed) => {
   try {
@@ -439,6 +475,7 @@ const handleCopy = async () => {
     <!-- Toolbar -->
     <JsonToolbar
       :item-count="itemCount"
+      :is-fullscreen="isFullscreen"
       @search="handleSearch"
       @fullscreen="handleFullscreen"
       @collapse="handleCollapse"
@@ -450,7 +487,7 @@ const handleCopy = async () => {
     />
 
     <!-- Editor Area -->
-    <div class="json-editor-container">
+    <div ref="editorContainer" class="json-editor-container">
       <div class="json-editor-wrapper">
         <!-- Syntax Highlighted Display (background layer) -->
         <div
@@ -633,5 +670,27 @@ const handleCopy = async () => {
   .status-text {
     font-size: 12px;
   }
+}
+
+/* Fullscreen Mode */
+.json-editor-container.fullscreen-mode {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  background-color: #ffffff;
+  padding: 16px;
+  overflow: auto;
+}
+
+.json-editor-container.fullscreen-mode .json-editor-wrapper {
+  height: 100%;
+}
+
+.json-editor-container.fullscreen-mode .json-editor-highlight,
+.json-editor-container.fullscreen-mode .json-editor-textarea {
+  min-height: calc(100vh - 100px);
 }
 </style>

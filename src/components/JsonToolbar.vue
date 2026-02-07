@@ -6,6 +6,10 @@ const props = defineProps({
   itemCount: {
     type: Number,
     default: 0
+  },
+  isFullscreen: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -90,10 +94,11 @@ const handleCopy = () => {
 
       <button
         class="toolbar-btn"
+        :class="{ 'toolbar-btn-active': isFullscreen }"
         @click="handleFullscreen"
-        title="全屏"
+        :title="isFullscreen ? '退出全屏' : '全屏'"
       >
-        <span class="btn-text">全屏</span>
+        <span class="btn-text">{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
       </button>
 
       <button
