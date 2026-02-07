@@ -39,7 +39,7 @@ const tools = ref([
     id: 'json',
     name: 'JSON格式化',
     description: '格式化和验证JSON数据',
-    icon: 'Document',
+    icon: iconMap.Document,
     color: '#409EFF',
     route: '/json'
   },
@@ -47,7 +47,7 @@ const tools = ref([
     id: 'header',
     name: 'Header格式化',
     description: '解析和格式化HTTP请求头',
-    icon: 'Tickets',
+    icon: iconMap.Tickets,
     color: '#67C23A',
     route: '/header'
   },
@@ -55,7 +55,7 @@ const tools = ref([
     id: 'cookie',
     name: 'Cookie格式化',
     description: '解析和格式化Cookie字符串',
-    icon: 'Cookie',
+    icon: iconMap.Cookie,
     color: '#E6A23C',
     route: '/cookie'
   },
@@ -63,7 +63,7 @@ const tools = ref([
     id: 'dict',
     name: '字典格式化',
     description: '格式化Python字典字符串',
-    icon: 'Notebook',
+    icon: iconMap.Notebook,
     color: '#F56C6C',
     route: '/dict'
   },
@@ -71,7 +71,7 @@ const tools = ref([
     id: 'js',
     name: 'JS美化',
     description: '格式化和美化JavaScript代码',
-    icon: 'MagicStick',
+    icon: iconMap.MagicStick,
     color: '#909399',
     route: '/js'
   },
@@ -79,7 +79,7 @@ const tools = ref([
     id: 'html',
     name: 'HTML渲染',
     description: '实时预览HTML渲染效果',
-    icon: 'Monitor',
+    icon: iconMap.Monitor,
     color: '#409EFF',
     route: '/html'
   },
@@ -87,7 +87,7 @@ const tools = ref([
     id: 'diff',
     name: '文本对比',
     description: '比较两段文本的差异',
-    icon: 'DocumentCopy',
+    icon: iconMap.DocumentCopy,
     color: '#67C23A',
     route: '/diff'
   },
@@ -95,7 +95,7 @@ const tools = ref([
     id: 'time',
     name: '时间转换',
     description: '时间戳与日期时间互转',
-    icon: 'Clock',
+    icon: iconMap.Clock,
     color: '#E6A23C',
     route: '/time'
   },
@@ -103,7 +103,7 @@ const tools = ref([
     id: 'crypto',
     name: '加密解密',
     description: '支持多种加密算法',
-    icon: 'Lock',
+    icon: iconMap.Lock,
     color: '#F56C6C',
     route: '/crypto'
   },
@@ -111,7 +111,7 @@ const tools = ref([
     id: 'url',
     name: 'URL编解码',
     description: 'URL编码和解码工具',
-    icon: 'Link',
+    icon: iconMap.Link,
     color: '#909399',
     route: '/url'
   },
@@ -119,7 +119,7 @@ const tools = ref([
     id: 'curl',
     name: 'Curl转Python',
     description: '将curl命令转为Python代码',
-    icon: 'Promotion',
+    icon: iconMap.Promotion,
     color: '#409EFF',
     route: '/curl'
   }
