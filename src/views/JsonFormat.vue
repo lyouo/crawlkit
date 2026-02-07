@@ -1,0 +1,408 @@
+<script setup>
+import { ref, computed, nextTick } from 'vue'
+import { ElMessage } from 'element-plus'
+import hljs from 'highlight.js'
+import json from 'highlight.js/lib/languages/json'
+import JsonToolbar from '@/components/JsonToolbar.vue'
+
+// Register JSON language for highlight.js
+hljs.registerLanguage('json', json)
+
+// Reactive state
+const jsonContent = ref('')
+const parsedJson = ref(null)
+const isProcessing = ref(false)
+
+// Editor refs
+const editorTextarea = ref(null)
+const highlightedDiv = ref(null)
+
+// Toolbar state
+const maxLevel = ref(5)
+const collapsed = ref(false)
+const removeEscape = ref(false)
+const isFullscreen = ref(false)
+
+// Computed: Item count for toolbar
+const itemCount = computed(() => {
+  if (!parsedJson.value) return 0
+  if (Array.isArray(parsedJson.value)) {
+    return parsedJson.value.length
+  }
+  if (typeof parsedJson.value === 'object' && parsedJson.value !== null) {
+    return Object.keys(parsedJson.value).length
+  }
+  return 1
+})
+
+// Format JSON
+const formatJson = async () => {
+  try {
+    if (!jsonContent.value.trim()) {
+      parsedJson.value = null
+      return
+    }
+
+    isProcessing.value = true
+    const parsed = JSON.parse(jsonContent.value)
+    parsedJson.value = parsed
+
+    // Auto-format with 2-space indentation
+    const formatted = JSON.stringify(parsed, null, 2)
+    jsonContent.value = formatted
+  } catch (error) {
+    ElMessage.error('JSON格式错误: ' + error.message)
+    parsedJson.value = null
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+// Highlight JSON syntax
+const highlightedJson = computed(() => {
+  if (!jsonContent.value) return ''
+  try {
+    const result = hljs.highlight(jsonContent.value, { language: 'json' })
+    return result.value
+  } catch {
+    return jsonContent.value
+  }
+})
+
+// Handle input event - update content
+const handleInput = (event) => {
+  jsonContent.value = event.target.value
+  // Try to parse for item count, but don't format yet
+  try {
+    if (jsonContent.value.trim()) {
+      parsedJson.value = JSON.parse(jsonContent.value)
+    }
+  } catch {
+    // Invalid JSON, keep old parsed value or set to null
+    if (!jsonContent.value.trim()) {
+      parsedJson.value = null
+    }
+  }
+}
+
+// Handle paste event - get plain text and auto-format
+const handlePaste = async (event) => {
+  event.preventDefault()
+  const pastedText = event.clipboardData.getData('text')
+  const textarea = event.target
+
+  // Get cursor position
+  const start = textarea.selectionStart
+  const end = textarea.selectionEnd
+
+  // Insert pasted text
+  const newValue =
+    jsonContent.value.substring(0, start) +
+    pastedText +
+    jsonContent.value.substring(end)
+
+  jsonContent.value = newValue
+
+  // Wait for DOM update then format
+  await nextTick()
+  formatJson()
+
+  // Restore cursor position
+  await nextTick()
+  if (editorTextarea.value) {
+    const newPosition = start + pastedText.length
+    editorTextarea.value.setSelectionRange(newPosition, newPosition)
+  }
+}
+
+// Handle blur event - format on exit
+const handleBlur = () => {
+  formatJson()
+}
+
+// Sync scroll between textarea and highlighted div
+const syncScroll = () => {
+  if (editorTextarea.value && highlightedDiv.value) {
+    highlightedDiv.value.scrollTop = editorTextarea.value.scrollTop
+    highlightedDiv.value.scrollLeft = editorTextarea.value.scrollLeft
+  }
+}
+
+// Handle tab key - insert spaces instead of changing focus
+const handleTab = (event) => {
+  if (event.key === 'Tab') {
+    event.preventDefault()
+    const textarea = event.target
+    const start = textarea.selectionStart
+    const end = textarea.selectionEnd
+
+    // Insert 2 spaces for tab
+    const newValue =
+      jsonContent.value.substring(0, start) +
+      '  ' +
+      jsonContent.value.substring(end)
+
+    jsonContent.value = newValue
+
+    // Move cursor after inserted spaces
+    nextTick(() => {
+      textarea.selectionStart = textarea.selectionEnd = start + 2
+    })
+  }
+}
+
+// Toolbar action handlers
+const handleSearch = () => {
+  // TODO: Implement search functionality in subtask-4-9
+  ElMessage.info('搜索功能即将推出')
+}
+
+const handleFullscreen = () => {
+  // TODO: Implement fullscreen functionality in subtask-4-8
+  ElMessage.info('全屏功能即将推出')
+}
+
+const handleCollapse = (isCollapsed) => {
+  collapsed.value = isCollapsed
+  // TODO: Implement collapse/expand functionality in subtask-4-6
+  ElMessage.info(isCollapsed ? '已折叠' : '已展开')
+}
+
+const handleLevelChange = (level) => {
+  maxLevel.value = level
+  // TODO: Implement level control functionality in subtask-4-7
+  ElMessage.success('层级: ' + level)
+}
+
+const handleRemoveEscape = (isRemoved) => {
+  removeEscape.value = isRemoved
+  // TODO: Implement remove escape functionality in subtask-4-5
+  ElMessage.info(isRemoved ? '已去除转义' : '已恢复转义')
+}
+
+const handleSort = () => {
+  // TODO: Implement sort functionality in subtask-4-3
+  ElMessage.info('排序功能即将推出')
+}
+
+const handleCompress = () => {
+  // TODO: Implement compress functionality in subtask-4-4
+  ElMessage.info('压缩功能即将推出')
+}
+
+const handleCopy = async () => {
+  if (!jsonContent.value) {
+    ElMessage.warning('没有可复制的内容')
+    return
+  }
+
+  try {
+    await navigator.clipboard.writeText(jsonContent.value)
+    ElMessage.success('已复制到剪贴板')
+  } catch (error) {
+    ElMessage.error('复制失败')
+  }
+}
+</script>
+
+<template>
+  <div class="json-page">
+    <!-- Toolbar -->
+    <JsonToolbar
+      :item-count="itemCount"
+      @search="handleSearch"
+      @fullscreen="handleFullscreen"
+      @collapse="handleCollapse"
+      @level-change="handleLevelChange"
+      @remove-escape="handleRemoveEscape"
+      @sort="handleSort"
+      @compress="handleCompress"
+      @copy="handleCopy"
+    />
+
+    <!-- Editor Area -->
+    <div class="json-editor-container">
+      <div class="json-editor-wrapper">
+        <!-- Syntax Highlighted Display (background layer) -->
+        <div
+          ref="highlightedDiv"
+          class="json-editor-highlight"
+          v-html="highlightedJson"
+        />
+        <!-- Textarea for editing (foreground layer) -->
+        <textarea
+          ref="editorTextarea"
+          class="json-editor-textarea"
+          v-model="jsonContent"
+          @input="handleInput"
+          @paste="handlePaste"
+          @blur="handleBlur"
+          @scroll="syncScroll"
+          @keydown="handleTab"
+          :placeholder="'请输入或粘贴 JSON 数据...'"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-text">{{ itemCount }} items</span>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* Page Container */
+.json-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f8f9fa;
+}
+
+/* Editor Container */
+.json-editor-container {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  background-color: #ffffff;
+}
+
+/* Editor Wrapper - positions textarea and highlighted div */
+.json-editor-wrapper {
+  position: relative;
+  min-height: 100%;
+}
+
+/* Syntax Highlighted Display (background layer) */
+.json-editor-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 200px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  padding: 8px;
+  margin: 0;
+  border: none;
+  overflow: hidden;
+  pointer-events: none;
+  color: #303133;
+  z-index: 1;
+}
+
+/* Textarea for editing (foreground layer) */
+.json-editor-textarea {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  padding: 8px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: transparent;
+  outline: none;
+  resize: none;
+  overflow: auto;
+  z-index: 2;
+  caret-color: #303133;
+}
+
+.json-editor-textarea::placeholder {
+  color: #909399;
+}
+
+.json-editor-textarea::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.json-editor-textarea::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.json-editor-textarea::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.json-editor-textarea::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Status Bar */
+.status-bar {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  background-color: #f8f9fa;
+  border-top: 1px solid #dee2e6;
+  min-height: 36px;
+}
+
+.status-text {
+  font-size: 13px;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* Syntax Highlighting */
+.json-editor-highlight :deep(.hljs) {
+  background: transparent;
+  padding: 0;
+}
+
+.json-editor-highlight :deep(.hljs-key) {
+  color: #d73a49;
+}
+
+.json-editor-highlight :deep(.hljs-string) {
+  color: #28a745;
+}
+
+.json-editor-highlight :deep(.hljs-number) {
+  color: #007bff;
+}
+
+.json-editor-highlight :deep(.hljs-literal) {
+  color: #007bff;
+}
+
+.json-editor-highlight :deep(.hljs-boolean) {
+  color: #007bff;
+}
+
+.json-editor-highlight :deep(.hljs-null) {
+  color: #6f42c1;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .json-editor-container {
+    padding: 12px;
+  }
+
+  .json-editor {
+    font-size: 13px;
+  }
+
+  .status-bar {
+    padding: 6px 12px;
+  }
+
+  .status-text {
+    font-size: 12px;
+  }
+}
+</style>

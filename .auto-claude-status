@@ -3,7 +3,7 @@
   "spec": "003-https-spidertools-cn-formatjson",
   "state": "building",
   "subtasks": {
-    "completed": 11,
+    "completed": 12,
     "total": 33,
     "in_progress": 1,
     "failed": 0
@@ -18,8 +18,8 @@
     "max": 1
   },
   "session": {
-    "number": 12,
+    "number": 13,
     "started_at": "2026-02-08T04:54:07.641819"
   },
-  "last_update": "2026-02-08T05:46:28.717163"
+  "last_update": "2026-02-08T05:50:47.921080"
 }
