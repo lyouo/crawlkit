@@ -1,0 +1,346 @@
+<script setup>
+import { ref } from 'vue'
+import { ElMessage } from 'element-plus'
+
+// Props
+const props = defineProps({
+  itemCount: {
+    type: Number,
+    default: 0
+  }
+})
+
+// Emits
+const emit = defineEmits([
+  'search',
+  'fullscreen',
+  'collapse',
+  'level-change',
+  'remove-escape',
+  'sort',
+  'compress',
+  'copy'
+])
+
+// State
+const currentLevel = ref(5)
+const removeEscapeActive = ref(false)
+const collapsed = ref(false)
+
+// Handle toolbar actions
+const handleSearch = () => {
+  emit('search')
+}
+
+const handleFullscreen = () => {
+  emit('fullscreen')
+}
+
+const handleCollapse = () => {
+  collapsed.value = !collapsed.value
+  emit('collapse', collapsed.value)
+}
+
+const handleLevelChange = (level) => {
+  currentLevel.value = level
+  emit('level-change', level)
+}
+
+const handleRemoveEscape = () => {
+  removeEscapeActive.value = !removeEscapeActive.value
+  emit('remove-escape', removeEscapeActive.value)
+}
+
+const handleSort = () => {
+  emit('sort')
+}
+
+const handleCompress = () => {
+  emit('compress')
+}
+
+const handleCopy = () => {
+  emit('copy')
+}
+</script>
+
+<template>
+  <div class="json-toolbar">
+    <!-- Left side: Item count and action buttons -->
+    <div class="toolbar-left">
+      <div class="item-count">{{ itemCount }} items</div>
+
+      <div class="toolbar-divider"></div>
+
+      <button
+        class="toolbar-btn"
+        @click="handleSearch"
+        title="搜索"
+      >
+        <svg class="toolbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+      </button>
+
+      <button
+        class="toolbar-btn"
+        @click="handleFullscreen"
+        title="全屏"
+      >
+        <span class="btn-text">全屏</span>
+      </button>
+
+      <button
+        class="toolbar-btn"
+        :class="{ 'toolbar-btn-active': collapsed }"
+        @click="handleCollapse"
+        :title="collapsed ? '展开' : '折叠'"
+      >
+        <span class="btn-text">{{ collapsed ? '展开' : '折叠' }}</span>
+      </button>
+
+      <!-- Level Dropdown -->
+      <div class="toolbar-dropdown">
+        <button class="toolbar-btn dropdown-toggle">
+          <span class="btn-text">层级: {{ currentLevel }}</span>
+          <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="dropdown-menu">
+          <div
+            v-for="level in 10"
+            :key="level"
+            class="dropdown-item"
+            :class="{ 'dropdown-item-active': currentLevel === level }"
+            @click="handleLevelChange(level)"
+          >
+            {{ level }}
+          </div>
+        </div>
+      </div>
+
+      <button
+        class="toolbar-btn"
+        :class="{ 'toolbar-btn-active': removeEscapeActive }"
+        @click="handleRemoveEscape"
+        title="去除转义"
+      >
+        <span class="btn-text">去除转义</span>
+      </button>
+
+      <button
+        class="toolbar-btn"
+        @click="handleSort"
+        title="排序"
+      >
+        <span class="btn-text">排序</span>
+      </button>
+
+      <button
+        class="toolbar-btn"
+        @click="handleCompress"
+        title="压缩"
+      >
+        <span class="btn-text">压缩</span>
+      </button>
+
+      <button
+        class="toolbar-btn"
+        @click="handleCopy"
+        title="复制"
+      >
+        <span class="btn-text">复制</span>
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* Toolbar Container */
+.json-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #dee2e6;
+  min-height: 48px;
+}
+
+/* Left side controls */
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Item count display */
+.item-count {
+  font-size: 13px;
+  color: #6c757d;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Toolbar divider */
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background-color: #dee2e6;
+  margin: 0 4px;
+}
+
+/* Toolbar button */
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #495057;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.toolbar-btn:hover {
+  background-color: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.toolbar-btn:active {
+  background-color: #dee2e6;
+}
+
+/* Active state for toggle buttons */
+.toolbar-btn-active {
+  background-color: #d73a49;
+  color: #ffffff;
+  border-color: #d73a49;
+}
+
+.toolbar-btn-active:hover {
+  background-color: #c82333;
+  border-color: #c82333;
+}
+
+/* Button text */
+.btn-text {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Toolbar icon */
+.toolbar-icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+}
+
+/* Dropdown container */
+.toolbar-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+}
+
+/* Dropdown arrow */
+.dropdown-arrow {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  transition: transform 0.2s ease;
+}
+
+.toolbar-dropdown:hover .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 80px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 1000;
+  display: none;
+}
+
+.toolbar-dropdown:hover .dropdown-menu {
+  display: block;
+}
+
+/* Dropdown item */
+.dropdown-item {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #495057;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+}
+
+.dropdown-item-active {
+  background-color: #e7f3ff;
+  color: #007bff;
+  font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .toolbar-left {
+    flex-wrap: wrap;
+  }
+
+  .toolbar-btn {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .btn-text {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .json-toolbar {
+    padding: 8px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .toolbar-left {
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .toolbar-btn {
+    padding: 6px 10px;
+    flex-shrink: 0;
+  }
+}
+</style>
