@@ -203,7 +203,7 @@ const handleCopy = () => {
   align-items: center;
   gap: 4px;
   padding: 6px 12px;
-  background-color: #f8f9fa;
+  background-color: #f0f0f0;
   border: 1px solid #dee2e6;
   border-radius: 4px;
   cursor: pointer;
