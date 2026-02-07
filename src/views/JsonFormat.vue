@@ -512,16 +512,37 @@ const handleCompress = () => {
 }
 
 const handleCopy = async () => {
-  if (!jsonContent.value) {
-    ElMessage.warning('没有可复制的内容')
-    return
-  }
-
   try {
-    await navigator.clipboard.writeText(jsonContent.value)
-    ElMessage.success('已复制到剪贴板')
+    if (!jsonContent.value.trim()) {
+      ElMessage.warning('没有可复制的内容')
+      return
+    }
+
+    // Modern clipboard API (Chrome 66+, Firefox 63+, Safari 13.1+, Edge 79+)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(jsonContent.value)
+      ElMessage.success('已复制到剪贴板')
+      return
+    }
+
+    // Fallback for older browsers using execCommand
+    const textarea = document.createElement('textarea')
+    textarea.value = jsonContent.value
+    textarea.style.position = 'fixed'
+    textarea.style.opacity = '0'
+    document.body.appendChild(textarea)
+    textarea.select()
+
+    const successful = document.execCommand('copy')
+    document.body.removeChild(textarea)
+
+    if (successful) {
+      ElMessage.success('已复制到剪贴板')
+    } else {
+      throw new Error('execCommand failed')
+    }
   } catch (error) {
-    ElMessage.error('复制失败')
+    ElMessage.error('复制失败: ' + error.message)
   }
 }
 </script>
@@ -665,6 +686,18 @@ const handleCopy = async () => {
 
 .json-editor-textarea::-webkit-scrollbar-thumb:hover {
   background: #555;
+}
+
+/* Firefox scrollbar support */
+@supports (scrollbar-width: thin) {
+  .json-editor-textarea {
+    scrollbar-width: thin;
+    scrollbar-color: #888 #f1f1f1;
+  }
+}
+
+.json-editor-textarea:hover {
+  scrollbar-color: #555 #f1f1f1;
 }
 
 /* Status Bar */

@@ -216,6 +216,10 @@ const handleCopy = () => {
   color: #495057;
   transition: all 0.2s ease;
   white-space: nowrap;
+  /* Cross-browser user-select prevention */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
   user-select: none;
 }
 

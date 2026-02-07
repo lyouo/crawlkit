@@ -150,6 +150,10 @@ const isActive = (toolRoute) => {
   color: #34495e;
   font-size: 14px;
   border-left: 3px solid transparent;
+  /* Cross-browser user-select prevention */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
   user-select: none;
 }
 
@@ -170,7 +174,9 @@ const isActive = (toolRoute) => {
   display: block;
 }
 
-/* Scrollbar Styling */
+/* Scrollbar Styling - Cross-browser support */
+
+/* WebKit/Blink browsers (Chrome, Safari, Edge, Opera) */
 .sidebar::-webkit-scrollbar {
   width: 6px;
 }
@@ -186,6 +192,18 @@ const isActive = (toolRoute) => {
 
 .sidebar::-webkit-scrollbar-thumb:hover {
   background: #a0aec0;
+}
+
+/* Firefox */
+@supports (scrollbar-width: thin) {
+  .sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e0 #f1f3f5;
+  }
+}
+
+.sidebar:hover {
+  scrollbar-color: #a0aec0 #f1f3f5;
 }
 
 /* Responsive Design */
