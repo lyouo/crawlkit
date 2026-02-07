@@ -686,7 +686,7 @@ const handleCopy = async () => {
 }
 
 .json-editor-highlight :deep(.hljs-key) {
-  color: #d73a49;
+  color: #9c27b0;
 }
 
 .json-editor-highlight :deep(.hljs-string) {
