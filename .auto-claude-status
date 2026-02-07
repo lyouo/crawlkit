@@ -1,0 +1,25 @@
+{
+  "active": true,
+  "spec": "003-https-spidertools-cn-formatjson",
+  "state": "building",
+  "subtasks": {
+    "completed": 11,
+    "total": 33,
+    "in_progress": 1,
+    "failed": 0
+  },
+  "phase": {
+    "current": "JsonFormat.vue Redesign",
+    "id": null,
+    "total": 12
+  },
+  "workers": {
+    "active": 0,
+    "max": 1
+  },
+  "session": {
+    "number": 12,
+    "started_at": "2026-02-08T04:54:07.641819"
+  },
+  "last_update": "2026-02-08T05:46:28.717163"
+}
