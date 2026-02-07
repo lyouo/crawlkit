@@ -55,7 +55,7 @@
             "instructions": "Create INVESTIGATION.md documenting: (1) Root cause: tool.icon uses strings but <component :is> needs component objects, (2) Why global registration doesn't help, (3) Proposed fix: Create icon component map in Home.vue, (4) Update tools array to reference component objects from map."
           },
           "expected_output": "INVESTIGATION.md file with clear root cause analysis and fix strategy. Fix involves: (1) Creating iconMap object mapping string names to imported components, (2) Updating tools array initialization to use iconMap, (3) Alternative: Import components directly in tools array.",
-          "status": "pending"
+          "status": "completed"
         }
       ]
     },
@@ -330,5 +330,5 @@
   "qa_signoff": null,
   "status": "in_progress",
   "planStatus": "in_progress",
-  "updated_at": "2026-02-07T18:14:29.865Z"
+  "updated_at": "2026-02-07T18:17:58.705Z"
 }
