@@ -349,8 +349,15 @@ const handleCopy = () => {
   }
 
   .toolbar-btn {
-    padding: 6px 10px;
+    padding: 10px 12px;
+    min-height: 44px;
+    min-width: 44px;
     flex-shrink: 0;
+  }
+
+  .toolbar-icon {
+    width: 18px;
+    height: 18px;
   }
 }
 </style>
