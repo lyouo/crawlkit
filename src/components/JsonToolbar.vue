@@ -26,6 +26,7 @@ const emit = defineEmits([
 const currentLevel = ref(5)
 const removeEscapeActive = ref(false)
 const collapsed = ref(false)
+const levelDropdownOpen = ref(false)
 
 // Handle toolbar actions
 const handleSearch = () => {
@@ -43,7 +44,12 @@ const handleCollapse = () => {
 
 const handleLevelChange = (level) => {
   currentLevel.value = level
+  levelDropdownOpen.value = false
   emit('level-change', level)
+}
+
+const toggleLevelDropdown = () => {
+  levelDropdownOpen.value = !levelDropdownOpen.value
 }
 
 const handleRemoveEscape = () => {
@@ -101,14 +107,14 @@ const handleCopy = () => {
       </button>
 
       <!-- Level Dropdown -->
-      <div class="toolbar-dropdown">
-        <button class="toolbar-btn dropdown-toggle">
+      <div class="toolbar-dropdown" :class="{ 'dropdown-open': levelDropdownOpen }">
+        <button class="toolbar-btn dropdown-toggle" @click="toggleLevelDropdown">
           <span class="btn-text">层级: {{ currentLevel }}</span>
-          <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="dropdown-arrow" :class="{ 'arrow-rotated': levelDropdownOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
-        <div class="dropdown-menu">
+        <div class="dropdown-menu" :class="{ 'dropdown-menu-visible': levelDropdownOpen }">
           <div
             v-for="level in 10"
             :key="level"
@@ -264,7 +270,7 @@ const handleCopy = () => {
   transition: transform 0.2s ease;
 }
 
-.toolbar-dropdown:hover .dropdown-arrow {
+.dropdown-arrow.arrow-rotated {
   transform: rotate(180deg);
 }
 
@@ -284,7 +290,7 @@ const handleCopy = () => {
   display: none;
 }
 
-.toolbar-dropdown:hover .dropdown-menu {
+.dropdown-menu.dropdown-menu-visible {
   display: block;
 }
 
