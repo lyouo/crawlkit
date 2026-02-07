@@ -23,6 +23,9 @@ const collapsed = ref(false)
 const removeEscape = ref(false)
 const isFullscreen = ref(false)
 
+// Store original JSON content before removing escapes (for restoration)
+const originalJsonContent = ref('')
+
 // Computed: Item count for toolbar
 const itemCount = computed(() => {
   if (!parsedJson.value) return 0
@@ -74,6 +77,31 @@ const sortObjectKeys = (obj) => {
     sortedObj[key] = sortObjectKeys(obj[key])
   }
   return sortedObj
+}
+
+// Helper function to recursively remove escape sequences from string values
+const removeEscapesFromJson = (obj) => {
+  if (typeof obj === 'string') {
+    // Replace escaped characters with actual characters
+    return obj
+      .replace(/\\n/g, '\n')
+      .replace(/\\t/g, '\t')
+      .replace(/\\r/g, '\r')
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map(removeEscapesFromJson)
+  }
+
+  if (obj !== null && typeof obj === 'object') {
+    const result = {}
+    for (const key in obj) {
+      result[key] = removeEscapesFromJson(obj[key])
+    }
+    return result
+  }
+
+  return obj
 }
 
 // Highlight JSON syntax
@@ -193,9 +221,40 @@ const handleLevelChange = (level) => {
 }
 
 const handleRemoveEscape = (isRemoved) => {
-  removeEscape.value = isRemoved
-  // TODO: Implement remove escape functionality in subtask-4-5
-  ElMessage.info(isRemoved ? '已去除转义' : '已恢复转义')
+  try {
+    if (!parsedJson.value) {
+      ElMessage.warning('请先输入有效的JSON数据')
+      return
+    }
+
+    removeEscape.value = isRemoved
+
+    if (isRemoved) {
+      // Save the current content before removing escapes (if not already saved)
+      if (!originalJsonContent.value) {
+        originalJsonContent.value = jsonContent.value
+      }
+
+      // Remove escape sequences from string values in the parsed JSON
+      const unescaped = removeEscapesFromJson(parsedJson.value)
+
+      // Update editor content with unescaped JSON
+      const formatted = JSON.stringify(unescaped, null, 2)
+      jsonContent.value = formatted
+
+      ElMessage.success('已去除转义')
+    } else {
+      // Restore the original content with escape sequences
+      if (originalJsonContent.value) {
+        jsonContent.value = originalJsonContent.value
+        originalJsonContent.value = ''
+      }
+
+      ElMessage.success('已恢复转义')
+    }
+  } catch (error) {
+    ElMessage.error('操作失败: ' + error.message)
+  }
 }
 
 const handleSort = () => {
