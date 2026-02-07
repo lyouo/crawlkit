@@ -152,6 +152,37 @@ const collapseJson = (obj, currentLevel = 0) => {
   return obj
 }
 
+// Helper function to limit JSON nesting depth to specified level
+const limitJsonLevel = (obj, currentLevel = 0, maxLevel = 5) => {
+  // If we're at or beyond maxLevel, return placeholder
+  if (currentLevel >= maxLevel) {
+    if (Array.isArray(obj)) {
+      return '[...]'
+    }
+    if (obj !== null && typeof obj === 'object') {
+      return '{...}'
+    }
+    return obj
+  }
+
+  // Process arrays recursively
+  if (Array.isArray(obj)) {
+    return obj.map(item => limitJsonLevel(item, currentLevel + 1, maxLevel))
+  }
+
+  // Process objects recursively
+  if (obj !== null && typeof obj === 'object') {
+    const result = {}
+    for (const key in obj) {
+      result[key] = limitJsonLevel(obj[key], currentLevel + 1, maxLevel)
+    }
+    return result
+  }
+
+  // Return primitive values as-is
+  return obj
+}
+
 // Highlight JSON syntax
 const highlightedJson = computed(() => {
   if (!jsonContent.value) return ''
@@ -292,9 +323,25 @@ const handleCollapse = (isCollapsed) => {
 }
 
 const handleLevelChange = (level) => {
-  maxLevel.value = level
-  // TODO: Implement level control functionality in subtask-4-7
-  ElMessage.success('层级: ' + level)
+  try {
+    if (!parsedJson.value) {
+      ElMessage.warning('请先输入有效的JSON数据')
+      return
+    }
+
+    maxLevel.value = level
+
+    // Limit the JSON to the specified level (always from full parsedJson)
+    const limited = limitJsonLevel(parsedJson.value, 0, level)
+
+    // Format and update editor content
+    const formatted = JSON.stringify(limited, null, 2)
+    jsonContent.value = formatted
+
+    ElMessage.success('层级: ' + level)
+  } catch (error) {
+    ElMessage.error('操作失败: ' + error.message)
+  }
 }
 
 const handleRemoveEscape = (isRemoved) => {
