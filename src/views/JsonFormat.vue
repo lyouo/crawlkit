@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import hljs from 'highlight.js'
 import json from 'highlight.js/lib/languages/json'
 import JsonToolbar from '@/components/JsonToolbar.vue'
@@ -23,6 +23,7 @@ const maxLevel = ref(5)
 const collapsed = ref(false)
 const removeEscape = ref(false)
 const isFullscreen = ref(false)
+const searchTerm = ref('')
 
 // Store original JSON content before transformations (for restoration)
 const originalJsonContent = ref('')
@@ -189,11 +190,27 @@ const highlightedJson = computed(() => {
   if (!jsonContent.value) return ''
   try {
     const result = hljs.highlight(jsonContent.value, { language: 'json' })
-    return result.value
+    let highlighted = result.value
+
+    // Apply search highlighting if search term is present
+    if (searchTerm.value) {
+      const term = searchTerm.value
+      // Create a regex to match the search term (case-insensitive)
+      const regex = new RegExp(`(${escapeRegex(term)})`, 'gi')
+      // Wrap matches in <mark> tags
+      highlighted = highlighted.replace(regex, '<mark>$1</mark>')
+    }
+
+    return highlighted
   } catch {
     return jsonContent.value
   }
 })
+
+// Helper function to escape special regex characters
+const escapeRegex = (string) => {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
 
 // Handle input event - update content
 const handleInput = (event) => {
@@ -278,9 +295,48 @@ const handleTab = (event) => {
 }
 
 // Toolbar action handlers
-const handleSearch = () => {
-  // TODO: Implement search functionality in subtask-4-9
-  ElMessage.info('搜索功能即将推出')
+const handleSearch = async () => {
+  try {
+    if (!jsonContent.value.trim()) {
+      ElMessage.warning('请先输入JSON数据')
+      return
+    }
+
+    const { value } = await ElMessageBox.prompt(
+      '请输入要搜索的内容',
+      '搜索JSON',
+      {
+        confirmButtonText: '搜索',
+        cancelButtonText: '取消',
+        inputValue: searchTerm.value,
+        inputPlaceholder: '输入关键字...',
+        autofocus: true
+      }
+    )
+
+    if (!value || !value.trim()) {
+      // Clear search if empty value provided
+      searchTerm.value = ''
+      ElMessage.info('已清除搜索')
+      return
+    }
+
+    searchTerm.value = value.trim()
+
+    // Count matches in the original JSON content
+    const regex = new RegExp(escapeRegex(searchTerm.value), 'gi')
+    const matches = jsonContent.value.match(regex)
+    const count = matches ? matches.length : 0
+
+    if (count > 0) {
+      ElMessage.success(`找到 ${count} 个匹配项`)
+    } else {
+      ElMessage.warning('未找到匹配项')
+    }
+  } catch {
+    // User cancelled the prompt
+    searchTerm.value = ''
+  }
 }
 
 const handleFullscreen = () => {
@@ -651,6 +707,15 @@ const handleCopy = async () => {
 
 .json-editor-highlight :deep(.hljs-null) {
   color: #6f42c1;
+}
+
+/* Search Highlighting */
+.json-editor-highlight :deep(mark) {
+  background-color: #ffeb3b;
+  color: #303133;
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: bold;
 }
 
 /* Responsive Design */
