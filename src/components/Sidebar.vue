@@ -98,18 +98,31 @@ const navigateToTool = (toolRoute) => {
 const isActive = (toolRoute) => {
   return route.path === toolRoute
 }
+
+// Handle keyboard navigation for sidebar items
+const handleKeydown = (event, toolRoute) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    navigateToTool(toolRoute)
+  }
+}
 </script>
 
 <template>
   <div class="sidebar">
-    <nav class="sidebar-nav">
-      <ul class="sidebar-menu">
+    <nav class="sidebar-nav" role="navigation" aria-label="工具导航">
+      <ul class="sidebar-menu" role="list">
         <li
           v-for="tool in tools"
           :key="tool.id"
           class="sidebar-item"
           :class="{ 'sidebar-item-active': isActive(tool.route) }"
+          :tabindex="0"
+          role="listitem"
           @click="navigateToTool(tool.route)"
+          @keydown="handleKeydown($event, tool.route)"
+          :aria-current="isActive(tool.route) ? 'page' : undefined"
+          :aria-label="tool.name"
         >
           <span class="sidebar-item-text">{{ tool.name }}</span>
         </li>
@@ -155,10 +168,22 @@ const isActive = (toolRoute) => {
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
+  position: relative;
 }
 
 .sidebar-item:hover {
   background-color: #e9ecef;
+}
+
+/* Focus indicator for keyboard navigation */
+.sidebar-item:focus-visible {
+  outline: 2px solid #007bff;
+  outline-offset: -2px;
+  background-color: #e7f3ff;
+}
+
+.sidebar-item:focus {
+  outline: none;
 }
 
 /* Active State - red text matching spidertools.cn */

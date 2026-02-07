@@ -564,13 +564,14 @@ const handleCopy = async () => {
     />
 
     <!-- Editor Area -->
-    <div ref="editorContainer" class="json-editor-container">
+    <main ref="editorContainer" class="json-editor-container" role="main" aria-label="JSON编辑器">
       <div class="json-editor-wrapper">
         <!-- Syntax Highlighted Display (background layer) -->
         <div
           ref="highlightedDiv"
           class="json-editor-highlight"
           v-html="highlightedJson"
+          aria-hidden="true"
         />
         <!-- Textarea for editing (foreground layer) -->
         <textarea
@@ -584,12 +585,14 @@ const handleCopy = async () => {
           @keydown="handleTab"
           :placeholder="'请输入或粘贴 JSON 数据...'"
           spellcheck="false"
+          aria-label="JSON编辑器"
+          :aria-describedby="jsonContent ? 'status-bar' : undefined"
         />
       </div>
-    </div>
+    </main>
 
     <!-- Status Bar -->
-    <div class="status-bar">
+    <div id="status-bar" class="status-bar" role="contentinfo" aria-live="polite" aria-atomic="true">
       <span class="status-text">{{ itemCount }} items</span>
     </div>
   </div>
@@ -668,6 +671,16 @@ const handleCopy = async () => {
 
 .json-editor-textarea::placeholder {
   color: #909399;
+}
+
+/* Focus indicator for textarea */
+.json-editor-textarea:focus-visible {
+  outline: 2px solid #007bff;
+  outline-offset: -2px;
+}
+
+.json-editor-textarea:focus {
+  outline: none;
 }
 
 .json-editor-textarea::-webkit-scrollbar {

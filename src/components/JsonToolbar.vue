@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 // Props
 const props = defineProps({
@@ -71,22 +71,33 @@ const handleCompress = () => {
 const handleCopy = () => {
   emit('copy')
 }
+
+// Computed ARIA labels for better screen reader support
+const searchButtonLabel = computed(() => '搜索JSON内容')
+const fullscreenButtonLabel = computed(() => props.isFullscreen ? '退出全屏' : '全屏模式')
+const collapseButtonLabel = computed(() => collapsed.value ? '展开全部' : '折叠全部')
+const levelDropdownLabel = computed(() => `JSON层级: ${currentLevel.value}`)
+const removeEscapeButtonLabel = computed(() => removeEscapeActive.value ? '恢复转义字符' : '去除转义字符')
+const sortButtonLabel = computed(() => '按字母顺序排序')
+const compressButtonLabel = computed(() => '压缩JSON')
+const copyButtonLabel = computed(() => '复制到剪贴板')
 </script>
 
 <template>
-  <div class="json-toolbar">
+  <div class="json-toolbar" role="toolbar" aria-label="JSON工具栏">
     <!-- Left side: Item count and action buttons -->
     <div class="toolbar-left">
-      <div class="item-count">{{ itemCount }} items</div>
+      <div class="item-count" aria-live="polite" aria-atomic="true">{{ itemCount }} items</div>
 
-      <div class="toolbar-divider"></div>
+      <div class="toolbar-divider" aria-hidden="true"></div>
 
       <button
         class="toolbar-btn"
         @click="handleSearch"
-        title="搜索"
+        :aria-label="searchButtonLabel"
+        type="button"
       >
-        <svg class="toolbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="toolbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <path d="m21 21-4.35-4.35"></path>
         </svg>
@@ -96,7 +107,9 @@ const handleCopy = () => {
         class="toolbar-btn"
         :class="{ 'toolbar-btn-active': isFullscreen }"
         @click="handleFullscreen"
-        :title="isFullscreen ? '退出全屏' : '全屏'"
+        :aria-label="fullscreenButtonLabel"
+        :aria-pressed="isFullscreen"
+        type="button"
       >
         <span class="btn-text">{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
       </button>
@@ -105,26 +118,43 @@ const handleCopy = () => {
         class="toolbar-btn"
         :class="{ 'toolbar-btn-active': collapsed }"
         @click="handleCollapse"
-        :title="collapsed ? '展开' : '折叠'"
+        :aria-label="collapseButtonLabel"
+        :aria-pressed="collapsed"
+        type="button"
       >
         <span class="btn-text">{{ collapsed ? '展开' : '折叠' }}</span>
       </button>
 
       <!-- Level Dropdown -->
       <div class="toolbar-dropdown" :class="{ 'dropdown-open': levelDropdownOpen }">
-        <button class="toolbar-btn dropdown-toggle" @click="toggleLevelDropdown">
+        <button
+          class="toolbar-btn dropdown-toggle"
+          @click="toggleLevelDropdown"
+          :aria-label="levelDropdownLabel"
+          :aria-expanded="levelDropdownOpen"
+          :aria-haspopup="listbox"
+          type="button"
+        >
           <span class="btn-text">层级: {{ currentLevel }}</span>
-          <svg class="dropdown-arrow" :class="{ 'arrow-rotated': levelDropdownOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="dropdown-arrow" :class="{ 'arrow-rotated': levelDropdownOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
-        <div class="dropdown-menu" :class="{ 'dropdown-menu-visible': levelDropdownOpen }">
+        <div
+          class="dropdown-menu"
+          :class="{ 'dropdown-menu-visible': levelDropdownOpen }"
+          role="listbox"
+          :aria-label="选择JSON层级"
+        >
           <div
             v-for="level in 10"
             :key="level"
             class="dropdown-item"
             :class="{ 'dropdown-item-active': currentLevel === level }"
             @click="handleLevelChange(level)"
+            :role="option"
+            :aria-selected="currentLevel === level"
+            :tabindex="currentLevel === level ? 0 : -1"
           >
             {{ level }}
           </div>
@@ -135,7 +165,9 @@ const handleCopy = () => {
         class="toolbar-btn"
         :class="{ 'toolbar-btn-active': removeEscapeActive }"
         @click="handleRemoveEscape"
-        title="去除转义"
+        :aria-label="removeEscapeButtonLabel"
+        :aria-pressed="removeEscapeActive"
+        type="button"
       >
         <span class="btn-text">去除转义</span>
       </button>
@@ -143,7 +175,8 @@ const handleCopy = () => {
       <button
         class="toolbar-btn"
         @click="handleSort"
-        title="排序"
+        :aria-label="sortButtonLabel"
+        type="button"
       >
         <span class="btn-text">排序</span>
       </button>
@@ -151,7 +184,8 @@ const handleCopy = () => {
       <button
         class="toolbar-btn"
         @click="handleCompress"
-        title="压缩"
+        :aria-label="compressButtonLabel"
+        type="button"
       >
         <span class="btn-text">压缩</span>
       </button>
@@ -159,7 +193,8 @@ const handleCopy = () => {
       <button
         class="toolbar-btn"
         @click="handleCopy"
-        title="复制"
+        :aria-label="copyButtonLabel"
+        type="button"
       >
         <span class="btn-text">复制</span>
       </button>
@@ -230,6 +265,16 @@ const handleCopy = () => {
 
 .toolbar-btn:active {
   background-color: #dee2e6;
+}
+
+/* Focus indicator for keyboard navigation */
+.toolbar-btn:focus-visible {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+.toolbar-btn:focus {
+  outline: none;
 }
 
 /* Active state for toggle buttons */
@@ -320,6 +365,17 @@ const handleCopy = () => {
   background-color: #e7f3ff;
   color: #007bff;
   font-weight: 500;
+}
+
+/* Focus indicator for dropdown items */
+.dropdown-item:focus-visible {
+  outline: 2px solid #007bff;
+  outline-offset: -2px;
+  background-color: #e7f3ff;
+}
+
+.dropdown-item:focus {
+  outline: none;
 }
 
 /* Responsive Design */
