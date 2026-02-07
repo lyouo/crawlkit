@@ -23,8 +23,11 @@ const collapsed = ref(false)
 const removeEscape = ref(false)
 const isFullscreen = ref(false)
 
-// Store original JSON content before removing escapes (for restoration)
+// Store original JSON content before transformations (for restoration)
 const originalJsonContent = ref('')
+
+// Store expanded JSON content before collapsing (for restoration)
+const expandedJsonContent = ref('')
 
 // Computed: Item count for toolbar
 const itemCount = computed(() => {
@@ -97,6 +100,51 @@ const removeEscapesFromJson = (obj) => {
     const result = {}
     for (const key in obj) {
       result[key] = removeEscapesFromJson(obj[key])
+    }
+    return result
+  }
+
+  return obj
+}
+
+// Helper function to collapse nested JSON structures to level 1
+const collapseJson = (obj, currentLevel = 0) => {
+  // If we're beyond level 0, return placeholder
+  if (currentLevel > 0) {
+    if (Array.isArray(obj)) {
+      return '[...]'
+    }
+    if (obj !== null && typeof obj === 'object') {
+      return '{...}'
+    }
+    return obj
+  }
+
+  // At level 0, process the structure
+  if (Array.isArray(obj)) {
+    // For arrays, show each element but collapse their contents
+    return obj.map(item => {
+      if (Array.isArray(item)) {
+        return '[...]'
+      }
+      if (item !== null && typeof item === 'object') {
+        return '{...}'
+      }
+      return item
+    })
+  }
+
+  if (obj !== null && typeof obj === 'object') {
+    // For objects, show each key but collapse nested values
+    const result = {}
+    for (const key in obj) {
+      if (Array.isArray(obj[key])) {
+        result[key] = '[...]'
+      } else if (obj[key] !== null && typeof obj[key] === 'object') {
+        result[key] = '{...}'
+      } else {
+        result[key] = obj[key]
+      }
     }
     return result
   }
@@ -209,9 +257,38 @@ const handleFullscreen = () => {
 }
 
 const handleCollapse = (isCollapsed) => {
-  collapsed.value = isCollapsed
-  // TODO: Implement collapse/expand functionality in subtask-4-6
-  ElMessage.info(isCollapsed ? '已折叠' : '已展开')
+  try {
+    if (!parsedJson.value) {
+      ElMessage.warning('请先输入有效的JSON数据')
+      return
+    }
+
+    collapsed.value = isCollapsed
+
+    if (isCollapsed) {
+      // Save the current expanded content
+      expandedJsonContent.value = jsonContent.value
+
+      // Collapse the JSON to show only first level
+      const collapsedData = collapseJson(parsedJson.value)
+
+      // Format and update editor content
+      const formatted = JSON.stringify(collapsedData, null, 2)
+      jsonContent.value = formatted
+
+      ElMessage.success('已折叠')
+    } else {
+      // Restore the expanded content
+      if (expandedJsonContent.value) {
+        jsonContent.value = expandedJsonContent.value
+        expandedJsonContent.value = ''
+      }
+
+      ElMessage.success('已展开')
+    }
+  } catch (error) {
+    ElMessage.error('操作失败: ' + error.message)
+  }
 }
 
 const handleLevelChange = (level) => {
