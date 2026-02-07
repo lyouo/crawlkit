@@ -41,7 +41,7 @@
             "instructions": "Check main.js to confirm icons are registered globally via app.component(). Verify registration happens before app.mount(). Confirm global registration alone doesn't solve the string reference issue in Home.vue."
           },
           "expected_output": "Confirmation that icons are globally registered but Home.vue still can't render them because it uses string references instead of component object references in the tools array.",
-          "status": "pending"
+          "status": "completed"
         },
         {
           "id": "subtask-1-3",
@@ -330,5 +330,5 @@
   "qa_signoff": null,
   "status": "in_progress",
   "planStatus": "in_progress",
-  "updated_at": "2026-02-07T18:10:00.377Z"
+  "updated_at": "2026-02-07T18:14:29.865Z"
 }
