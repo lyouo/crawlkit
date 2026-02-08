@@ -1,0 +1,34 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Read(./**)",
+      "Write(./**)",
+      "Edit(./**)",
+      "Glob(./**)",
+      "Grep(./**)",
+      "Read(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude\\worktrees\\tasks\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun/**)",
+      "Write(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude\\worktrees\\tasks\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun/**)",
+      "Edit(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude\\worktrees\\tasks\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun/**)",
+      "Glob(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude\\worktrees\\tasks\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun/**)",
+      "Grep(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude\\worktrees\\tasks\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun/**)",
+      "Read(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude\\worktrees\\tasks\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun\\.auto-claude\\specs\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun/**)",
+      "Write(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude\\worktrees\\tasks\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun\\.auto-claude\\specs\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun/**)",
+      "Edit(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude\\worktrees\\tasks\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun\\.auto-claude\\specs\\004-plugin-vite-vue-vue-compiler-sfc-identifier-onmoun/**)",
+      "Read(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude/**)",
+      "Write(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude/**)",
+      "Edit(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude/**)",
+      "Glob(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude/**)",
+      "Grep(E:\\E\u540c\u6b65\\Programming\\auto_claude_code\\CrawlKit\\crawlkit\\.auto-claude/**)",
+      "Bash(*)",
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "mcp__context7__resolve-library-id(*)",
+      "mcp__context7__get-library-docs(*)"
+    ]
+  }
+}
